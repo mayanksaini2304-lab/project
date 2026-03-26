@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="en" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoSystems | Professional Waste Intelligence</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    colors: {
+                        darkBg: '#0f172a',
+                        darkCard: '#1e293b',
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-50 dark:bg-darkBg text-slate-900 dark:text-slate-100 transition-colors duration-300">
+
+    <aside class="fixed left-0 top-0 h-screen w-64 bg-white dark:bg-darkCard border-r border-slate-200 dark:border-slate-800 z-50 transition-all">
+        <div class="p-6">
+            <h1 class="text-2xl font-black text-emerald-600 flex items-center gap-2">
+                <i class="fas fa-shield-virus"></i> ECO-SYS
+            </h1>
+        </div>
+        
+        <nav class="mt-6 px-4 space-y-2">
+            <button onclick="showPage('dashboard')" class="nav-btn active w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                <i class="fas fa-chart-pie"></i> Executive Dashboard
+            </button>
+            <button onclick="showPage('audit')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                <i class="fas fa-clipboard-check"></i> Audit Entry
+            </button>
+            <button onclick="showPage('heatmap')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                <i class="fas fa-map-marked-alt"></i> Zone Heatmap
+            </button>
+            <button onclick="showPage('market')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                <i class="fas fa-recycle"></i> Circular Market
+            </button>
+            <button onclick="showPage('edu')" class="nav-btn w-full flex items-center gap-3 px-4 py-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-900/20 transition-all">
+                <i class="fas fa-graduation-cap"></i> Eco-Knowledge
+            </button>
+        </nav>
+
+        <div class="absolute bottom-8 left-0 w-full px-6">
+            <button onclick="toggleTheme()" class="w-full flex items-center justify-center gap-2 bg-slate-100 dark:bg-slate-800 py-2 rounded-lg text-sm font-medium">
+                <i id="themeIcon" class="fas fa-moon"></i> <span id="themeText">Dark Mode</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="ml-64 p-8 min-h-screen">
+        
+        <section id="page-dashboard" class="page-content space-y-8">
+            <div class="flex justify-between items-end">
+                <div>
+                    <h2 class="text-3xl font-bold">Campus Overview</h2>
+                    <p class="text-slate-500">Real-time waste analytics and impact tracking.</p>
+                </div>
+                <div class="text-right">
+                    <span class="text-xs font-bold uppercase tracking-widest text-emerald-500">Live Carbon Savings</span>
+                    <div id="carbonClock" class="text-4xl font-mono font-bold text-emerald-600">00.000 kg</div>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800">
+                    <p class="text-sm text-slate-500 uppercase">Sustainability Index</p>
+                    <div class="flex items-center gap-4 mt-2">
+                        <h3 id="statScore" class="text-4xl font-bold">--</h3>
+                        <span class="px-2 py-1 bg-emerald-100 text-emerald-700 text-xs rounded-lg">Top 10%</span>
+                    </div>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800">
+                    <p class="text-sm text-slate-500 uppercase">Total Diverted Waste</p>
+                    <h3 id="statTotal" class="text-4xl font-bold mt-2">0 kg</h3>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-6 rounded-3xl shadow-sm border border-slate-100 dark:border-slate-800">
+                    <p class="text-sm text-slate-500 uppercase">Active Hotspots</p>
+                    <h3 id="statHotspots" class="text-4xl font-bold mt-2 text-orange-500">0</h3>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-darkCard p-8 rounded-3xl shadow-md border border-slate-100 dark:border-slate-800">
+                    <h4 class="font-bold mb-4">Waste Composition</h4>
+                    <canvas id="wastePieChart"></canvas>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-8 rounded-3xl shadow-md border border-slate-100 dark:border-slate-800">
+                    <h4 class="font-bold mb-4">Regional Waste Density</h4>
+                    <canvas id="locationBarChart"></canvas>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-audit" class="page-content hidden max-w-2xl mx-auto py-12">
+            <div class="bg-white dark:bg-darkCard p-10 rounded-3xl shadow-2xl border border-slate-100 dark:border-slate-800">
+                <h2 class="text-2xl font-bold mb-2">Audit Intelligence</h2>
+                <p class="text-slate-500 mb-8 text-sm">Input raw field data to update the global campus index.</p>
+                <form id="wasteForm" class="space-y-6">
+                    <div class="grid grid-cols-2 gap-4">
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Category</label>
+                            <select id="wasteType" class="w-full bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border-none outline-none focus:ring-2 focus:ring-emerald-500">
+                                <option value="Plastic">Plastic</option>
+                                <option value="Paper">Paper</option>
+                                <option value="Organic">Organic</option>
+                                <option value="E-Waste">E-Waste</option>
+                                <option value="Metal">Metal</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold uppercase mb-2">Weight (kg)</label>
+                            <input type="number" id="quantity" step="0.1" class="w-full bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border-none outline-none focus:ring-2 focus:ring-emerald-500" required>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold uppercase mb-2">Detailed Location</label>
+                        <input type="text" id="location" class="w-full bg-slate-50 dark:bg-slate-900 p-4 rounded-xl border-none outline-none focus:ring-2 focus:ring-emerald-500" placeholder="e.g. Block B First Floor" required>
+                    </div>
+                    <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-5 rounded-2xl shadow-lg hover:bg-emerald-700 transition-all">
+                        LOG DATA & SYNC
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <section id="page-heatmap" class="page-content hidden space-y-8">
+            <h2 class="text-3xl font-bold">Campus Zone Analysis</h2>
+            <div class="bg-white dark:bg-darkCard p-8 rounded-3xl border border-slate-100 dark:border-slate-800">
+                <p class="mb-6 text-slate-500">Visualizing waste density across major campus sectors.</p>
+                <div id="heatmapGrid" class="grid grid-cols-5 gap-4">
+                    </div>
+                <div class="mt-8 flex gap-6 text-xs font-bold uppercase tracking-tighter">
+                    <span class="flex items-center gap-2"><div class="w-3 h-3 bg-emerald-500 rounded-full"></div> Low Waste</span>
+                    <span class="flex items-center gap-2"><div class="w-3 h-3 bg-orange-400 rounded-full"></div> Moderate</span>
+                    <span class="flex items-center gap-2"><div class="w-3 h-3 bg-red-500 rounded-full"></div> Critical Hotspot</span>
+                </div>
+            </div>
+        </section>
+
+        <section id="page-market" class="page-content hidden space-y-8">
+            <div class="bg-gradient-to-r from-emerald-600 to-teal-700 p-10 rounded-3xl text-white">
+                <h2 class="text-3xl font-bold mb-2 text-white">Circular Economy Hub</h2>
+                <p class="opacity-80">One student's waste is another student's resource. Reduce disposal by reusing.</p>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6" id="marketGrid">
+                </div>
+        </section>
+
+        <section id="page-edu" class="page-content hidden space-y-8">
+            <h2 class="text-3xl font-bold">Knowledge Base</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <div class="bg-white dark:bg-darkCard p-8 rounded-3xl border border-slate-100 dark:border-slate-800">
+                    <h3 class="text-xl font-bold mb-4 text-emerald-600">The Segregation Protocol</h3>
+                    <ul class="space-y-4">
+                        <li class="flex items-start gap-3">
+                            <div class="p-2 bg-blue-100 text-blue-600 rounded-lg">1</div>
+                            <p><strong>Blue Bin:</strong> Dry waste (Plastic, Metal, Glass). Ensure they are clean of food residue.</p>
+                        </li>
+                        <li class="flex items-start gap-3">
+                            <div class="p-2 bg-green-100 text-green-600 rounded-lg">2</div>
+                            <p><strong>Green Bin:</strong> Wet waste (Fruit peels, leftover food, tea leaves).</p>
+                        </li>
+                    </ul>
+                </div>
+                <div class="bg-white dark:bg-darkCard p-8 rounded-3xl border border-slate-100 dark:border-slate-800">
+                    <h3 class="text-xl font-bold mb-4 text-orange-600">Advanced Campus Strategy</h3>
+                    <p class="text-slate-500 leading-relaxed italic">
+                        "The goal isn't just to manage waste, but to eliminate the concept of waste. By tracking data per floor, we can identify which departments need specific training interventions."
+                    </p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script.js"></script>
+</body>
+</html>
